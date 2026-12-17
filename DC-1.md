@@ -9,6 +9,7 @@
 | **Techniques** | Enumeration, SQL Injection, Reverse Shell, Privilege Escalation |
 | **Tools** | nmap, gobuster, netcat, droopescan |
 
+
 ## Summary
 
 *DC-1 is a beginner Linux box (VulnHub) built around a Drupal 7 CMS on Debian 7. The chain: enumerate the host (nmap → an rpcbind dead-end → a Drupal site), fingerprint Drupal 7.22–7.26 with droopescan, exploit the "Drupalgeddon" SQL injection (CVE-2014-3704) to create an administrator account, enable Drupal's PHP filter to run a PHP reverse shell as www-data, upgrade the shell, then escalate to root by abusing the SUID bit on /usr/bin/find with `/bin/bash -p`.*
@@ -109,7 +110,7 @@ Then, logged in as the new admin:
 
 1. Enable the core **PHP filter** module (Modules).
 2. Add a **PHP code** text format (Configuration → Text formats).
-3. Create/edit content, paste the [pentestmonkey PHP reverse shell](https://github.com/pentestmonkey/php-reverse-shell/blob/master/php-reverse-shell.php), set it to the PHP format, and hit **Preview** — Drupal evaluates the PHP and fires the shell.
+3. Create/edit content, paste the pentestmonkey PHP reverse shell, set it to the PHP format, and hit **Preview** — Drupal evaluates the PHP and fires the shell.
 4. Catch it on a netcat listener → shell as **www-data**.
 
 ## Proof / flags
