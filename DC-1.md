@@ -12,7 +12,7 @@
 
 ## Summary
 
-*DC-1 is a beginner Linux box (VulnHub) built around a Drupal 7 CMS on Debian 7. The chain: enumerate the host (nmap → an rpcbind dead-end → a Drupal site), fingerprint Drupal 7.22–7.26 with droopescan, exploit the "Drupalgeddon" SQL injection (CVE-2014-3704) to create an administrator account, enable Drupal's PHP filter to run a PHP reverse shell as www-data, upgrade the shell, then escalate to root by abusing the SUID bit on /usr/bin/find with `/bin/bash -p`.*
+*DC-1 is a beginner Linux box (VulnHub) built around a Drupal 7 CMS on Debian 7. The chain: enumerate the host (nmap → an rpcbind dead-end → a Drupal site), fingerprint Drupal 7.22–7.26 with droopescan, exploit the "Drupalgeddon" SQL injection ([CVE-2014-3704](https://nvd.nist.gov/vuln/detail/CVE-2014-3704)) to create an administrator account, enable Drupal's PHP filter to run a PHP reverse shell as www-data, upgrade the shell, then escalate to root by abusing the SUID bit on /usr/bin/find with `/bin/bash -p`.*
 
 ## Target & scope
 
@@ -88,7 +88,7 @@ Drupal 7.22–7.26 sits squarely in the range affected by Drupalgeddon.
 
 ## Findings
 
-1. **Drupalgeddon — pre-auth SQL injection in Drupal 7 core (CVE-2014-3704).** Drupal core 7.0–7.31 is vulnerable to an unauthenticated SQL injection that lets an attacker create an administrator account. The 7.22–7.26 fingerprint is in range. See Concept: SQL Injection (SQLi & SQLMap).
+1. **Drupalgeddon — pre-auth SQL injection in Drupal 7 core ([CVE-2014-3704](https://nvd.nist.gov/vuln/detail/CVE-2014-3704)).** Drupal core 7.0–7.31 is vulnerable to an unauthenticated SQL injection that lets an attacker create an administrator account. The 7.22–7.26 fingerprint is in range. See Concept: SQL Injection (SQLi & SQLMap).
 2. **Drupal PHP filter → arbitrary code execution.** Once admin, Drupal's core **PHP filter** module can be enabled and a "PHP code" text format added, letting an administrator execute arbitrary PHP — i.e. admin access becomes server-side code execution (→ reverse shell). See Concept: Shells (Bind, Reverse & Listeners).
 3. **SUID root /usr/bin/find.** The find binary carries the SUID bit and is owned by root, so its `-exec` runs commands as root regardless of who launches it — a direct local privilege-escalation primitive.
 4. **End-of-life stack.** Debian 7 (wheezy), Apache 2.2.22 and OpenSSH 6.0p1 are long past end-of-life; even setting Drupalgeddon aside, the platform is unpatched.
@@ -110,7 +110,7 @@ Then, logged in as the new admin:
 
 1. Enable the core **PHP filter** module (Modules).
 2. Add a **PHP code** text format (Configuration → Text formats).
-3. Create/edit content, paste the pentestmonkey PHP reverse shell, set it to the PHP format, and hit **Preview** — Drupal evaluates the PHP and fires the shell.
+3. Create/edit content, paste the [pentestmonkey PHP reverse shell](https://github.com/pentestmonkey/php-reverse-shell), set it to the PHP format, and hit **Preview** — Drupal evaluates the PHP and fires the shell.
 4. Catch it on a netcat listener → shell as **www-data**.
 
 ## Proof / flags
@@ -157,7 +157,7 @@ find . -maxdepth 0 -exec whoami \;
 # root
 ```
 
-**The GTFOBins technique is to have find -exec a shell — but there were two gotchas on this Debian 7 box:**
+**The [GTFOBins](https://gtfobins.github.io/) technique is to have find -exec a shell — but there were two gotchas on this Debian 7 box:**
 
 ```bash
 # first attempt (fails)
@@ -179,7 +179,7 @@ find . -maxdepth 0 -exec /bin/bash -p \;
 #   /bin/bash -p -> privileged mode; does NOT drop the inherited root euid
 ```
 
-Equivalent hackingarticles form (single file = single match):
+Equivalent [Hackingarticles](https://www.hackingarticles.in/) form (single file = single match):
 
 ```bash
 touch raj
@@ -209,7 +209,7 @@ cat /root/thefinalflag.txt
 
 ## Remediation
 
-- **Drupalgeddon SQL injection (CVE-2014-3704) — Critical.** Patch Drupal core to 7.32 or later (the SA-CORE-2014-005 fix); keep the CMS and contributed modules on supported versions; a WAF can virtually patch in the interim.
+- **Drupalgeddon SQL injection ([CVE-2014-3704](https://nvd.nist.gov/vuln/detail/CVE-2014-3704)) — Critical.** Patch Drupal core to 7.32 or later (the SA-CORE-2014-005 fix); keep the CMS and contributed modules on supported versions; a WAF can virtually patch in the interim.
 - **Drupal PHP filter module — High.** Don't enable the core PHP filter on production, and don't grant the "use PHP code" permission to normal roles — arbitrary PHP in content is effectively RCE. Apply least-privilege admin roles.
 - **SUID bit on /usr/bin/find — Critical.** Remove it (`chmod u-s /usr/bin/find`). Audit SUID/SGID binaries regularly; only a small, essential set should ever be SUID root, and general-purpose tools like find / vim / awk must not be.
 - **End-of-life platform — High.** Debian 7, Apache 2.2.22 and OpenSSH 6.0 are unsupported. Upgrade the OS and services and establish patch management.
@@ -218,7 +218,7 @@ cat /root/thefinalflag.txt
 ## Lessons & what I looked up
 
 - **Reliance this box:** Hint used — I drove the methodology and **ported the Drupalgeddon exploit from Python 2 to Python 3 myself**, but looked up technique references along the way.
-- **What I had to look up:** rpcbind enumeration (hacktricks); Drupal enumeration / username enum (hacktricks); Drupalgeddon / CVE-2014-3704 (writeup, exploit-db 34992); the pentestmonkey php-reverse-shell run through the PHP filter; and SUID `find` privilege escalation (hackingarticles).
+- **What I had to look up:** rpcbind enumeration ([HackTricks](https://book.hacktricks.wiki/)); Drupal enumeration / username enum ([HackTricks](https://book.hacktricks.wiki/)); Drupalgeddon / [CVE-2014-3704](https://nvd.nist.gov/vuln/detail/CVE-2014-3704) (writeup, [Exploit-DB 34992](https://www.exploit-db.com/exploits/34992)); the [pentestmonkey php-reverse-shell](https://github.com/pentestmonkey/php-reverse-shell) run through the PHP filter; and SUID `find` privilege escalation ([Hackingarticles](https://www.hackingarticles.in/)).
 - **Biggest learning:** the **dash-vs-bash `-p`** detail — why `-exec /bin/sh` silently drops back to www-data (dash resets euid unless privileged, and this build doesn't even accept `-p`) while `/bin/bash -p` keeps the inherited root euid. That one nuance was the difference between "it didn't work" and a root shell. Pair it with `-maxdepth 0` so `-exec` fires once instead of looping.
 - **Gap to close next:** spot a Drupal version → Drupalgeddon instantly, and recall the SUID-find + `-maxdepth 0` + `/bin/bash -p` chain from memory without the reference.
 

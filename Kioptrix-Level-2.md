@@ -11,7 +11,7 @@
 
 ## Summary
 
-*Kioptrix Level 2 is a beginner Linux box (VulnHub) on an old CentOS 4 stack. The chain: enumerate the services (Apache 2.0.52, OpenSSH 3.9, CUPS, MySQL), bypass the web login with a classic SQL injection, abuse an OS command-injection flaw in the post-login "ping" page to land a bash reverse shell as the apache user, then escalate to root by compiling and running a public CentOS 4 kernel exploit (exploit-db 9545).*
+*Kioptrix Level 2 is a beginner Linux box (VulnHub) on an old CentOS 4 stack. The chain: enumerate the services (Apache 2.0.52, OpenSSH 3.9, CUPS, MySQL), bypass the web login with a classic SQL injection, abuse an OS command-injection flaw in the post-login "ping" page to land a bash reverse shell as the apache user, then escalate to root by compiling and running a public CentOS 4 kernel exploit ([Exploit-DB 9545](https://www.exploit-db.com/exploits/9545)).*
 
 ## Target & scope
 
@@ -43,7 +43,7 @@ The live target is the **web app on port 80**.
 
 1. **SQL injection — authentication bypass.** The login form builds its query from unsanitised input, so `' OR 1=1 -- ` logs in with no valid credentials.
 2. **OS command injection — the post-login "ping" page.** After login, a page pings a host you supply by passing your input into a shell command, so appending `; <cmd>` runs arbitrary OS commands as **apache**.
-3. **Local privilege escalation — outdated CentOS 4 kernel.** Vulnerable to exploit-db 9545.
+3. **Local privilege escalation — outdated CentOS 4 kernel.** Vulnerable to [Exploit-DB 9545](https://www.exploit-db.com/exploits/9545).
 4. **End-of-life stack.** CentOS 4, Apache 2.0.52, OpenSSH 3.9p1 and CUPS 1.1 are all long unsupported.
 
 ## Exploitation

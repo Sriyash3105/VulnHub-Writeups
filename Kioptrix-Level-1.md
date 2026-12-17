@@ -11,7 +11,7 @@
 
 ## Summary
 
-Kioptrix Level 1 is a beginner-friendly VulnHub box running a heavily outdated Red Hat Linux stack (Apache 1.3.20, mod\_ssl 2.8.4, OpenSSL 0.9.6b). The attack path was: network enumeration with nmap revealed the old Apache/SSL versions → research confirmed a known remote buffer overflow in mod\_ssl (CVE-2002-0082) → exploited it using the OpenFuck (openfuckv2) exploit to land a shell as the `apache` user → the exploit automatically downloaded and ran a ptrace local kernel exploit (`ptrace-kmod.c`) to escalate to root.
+Kioptrix Level 1 is a beginner-friendly VulnHub box running a heavily outdated Red Hat Linux stack (Apache 1.3.20, mod\_ssl 2.8.4, OpenSSL 0.9.6b). The attack path was: network enumeration with nmap revealed the old Apache/SSL versions → research confirmed a known remote buffer overflow in mod\_ssl ([CVE-2002-0082](https://nvd.nist.gov/vuln/detail/CVE-2002-0082)) → exploited it using the OpenFuck (openfuckv2) exploit to land a shell as the `apache` user → the exploit automatically downloaded and ran a ptrace local kernel exploit (`ptrace-kmod.c`) to escalate to root.
 
 ## Target & scope
 
@@ -50,7 +50,7 @@ Only `portmapper` and `status` (rpc.statd) are registered — no NFS, no mountd,
 
 ## Findings
 
-### Finding 1 — Remote buffer overflow in mod\_ssl (CVE-2002-0082)
+### Finding 1 — Remote buffer overflow in mod\_ssl ([CVE-2002-0082](https://nvd.nist.gov/vuln/detail/CVE-2002-0082))
 
 - **Severity:** Critical (CVSS 10.0)
 - **Location:** Apache mod\_ssl 2.8.4 on port 443
@@ -114,7 +114,7 @@ Privilege escalation happened automatically as part of the exploit chain:
 
 ## Remediation
 
-- **mod\_ssl buffer overflow (CVE-2002-0082) — Critical.** Upgrade mod\_ssl to ≥ 2.8.7 and OpenSSL to a supported release.
+- **mod\_ssl buffer overflow ([CVE-2002-0082](https://nvd.nist.gov/vuln/detail/CVE-2002-0082)) — Critical.** Upgrade mod\_ssl to ≥ 2.8.7 and OpenSSL to a supported release.
 - **Linux 2.4.x kernel ptrace vulnerability — Critical.** Upgrade the kernel to a supported release.
 - **End-of-life software — High.** Replace the entire OS and application stack.
 

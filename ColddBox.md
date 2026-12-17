@@ -121,13 +121,13 @@ The path I actually exploited falls under **code execution** — specifically, a
 1. **Weak administrator credentials (WordPress).** The admin account `c0ldd` uses a short numeric password (`9876543210`) that falls to a rockyou dictionary attack, and the login form has no rate-limiting or lockout, so unlimited guessing is possible.
 2. **Authenticated remote code execution via the theme editor.** A WordPress administrator can edit theme PHP directly (Appearance → Theme Editor). The media uploader rejects `.php` / `.phtml`, closing the upload route, but 404.php is editable in place — so admin access converts straight into server-side code execution. See Concept: Shells (Bind, Reverse & Listeners) for the reverse-shell mechanics.
 3. **Plaintext database credentials reused as a system password.** wp-config.php stores the MySQL password in cleartext, and that exact password also works for the c0ldd Linux account — a credential-reuse failure that bridges the web tier to a shell user.
-4. **Over-permissive sudo rights.** c0ldd may run vim, chmod and ftp as root. Each of the three is a well-documented GTFOBins primitive that yields a full root shell.
+4. **Over-permissive sudo rights.** c0ldd may run vim, chmod and ftp as root. Each of the three is a well-documented [GTFOBins](https://gtfobins.github.io/) primitive that yields a full root shell.
 
 ## Exploitation
 
 Foothold = authenticated WordPress admin → PHP code execution → reverse shell as www-data.
 
-The WordPress media uploader rejected both `.php` and `.phtml`, so a direct malicious upload wasn't available. Instead I used the **theme editor** (Appearance → Theme Editor), which lets an administrator edit the active theme's PHP. I replaced the twentyfourteen theme's **404.php** with the pentestmonkey PHP reverse shell, changing its IP and port to point back at my listener, and saved it.
+The WordPress media uploader rejected both `.php` and `.phtml`, so a direct malicious upload wasn't available. Instead I used the **theme editor** (Appearance → Theme Editor), which lets an administrator edit the active theme's PHP. I replaced the twentyfourteen theme's **404.php** with the [pentestmonkey PHP reverse shell](https://github.com/pentestmonkey/php-reverse-shell), changing its IP and port to point back at my listener, and saved it.
 
 With the payload in place, I started a netcat listener and then forced WordPress to render a 404 page by requesting a post that doesn't exist — which executes the modified 404.php and fires the shell:
 
@@ -195,7 +195,7 @@ sudo -l
 #   (root) /usr/bin/ftp
 ```
 
-Each is a classic GTFOBins privilege-escalation primitive, and any one of them gives a root shell:
+Each is a classic [GTFOBins](https://gtfobins.github.io/) privilege-escalation primitive, and any one of them gives a root shell:
 
 **1. ftp — shell escape.** Launch ftp as root and break out to a shell from its prompt:
 
@@ -231,8 +231,8 @@ Any of the three lands a root shell, completing the box.
 ## Lessons & what I looked up
 
 - **Reliance this box:** Hint used. I solved it live, and at each step I didn't already know, I researched that specific technique (not a ColddBox walkthrough) and logged every source honestly.
-- **What I had to look up:** wpscan syntax (hackingarticles); the WordPress theme-editor → RCE path (hacktricks); the pentestmonkey php-reverse-shell; and the GTFOBins escapes for vim / chmod / ftp.
-- **Gap to close next:** recall the sudo/GTFOBins privesc routes and the theme-editor RCE from memory, and run the initial-access chain with no technique guide open — aim for Notes only or Unaided next time.
+- **What I had to look up:** wpscan syntax ([Hackingarticles](https://www.hackingarticles.in/)); the WordPress theme-editor → RCE path ([HackTricks](https://book.hacktricks.wiki/)); the [pentestmonkey php-reverse-shell](https://github.com/pentestmonkey/php-reverse-shell); and the [GTFOBins](https://gtfobins.github.io/) escapes for vim / chmod / ftp.
+- **Gap to close next:** recall the sudo/[GTFOBins](https://gtfobins.github.io/) privesc routes and the theme-editor RCE from memory, and run the initial-access chain with no technique guide open — aim for Notes only or Unaided next time.
 
 ---
 

@@ -9,7 +9,7 @@
 | **Techniques** | Enumeration, File Upload, Web Shell, Reverse Shell, Privilege Escalation, Credential Reuse |
 | **Tools** | nmap, gobuster, smbmap, smbclient, Burp Suite, curl, netcat |
 
-> **Photographer 1** (VulnHub, Linux) — a web + SMB box. An anonymous Samba share handed me a developer's email with a password hint; those credentials logged into the Koken CMS on port 8000, where an authenticated image-upload bypass (exploit-db 48706, filename/content-type tampered in Burp) dropped a PHP reverse shell as www-data. Root was a one-liner: `php7.2` carried the SUID bit, so the GTFOBins `posix_setuid(0)` trick gave an instant root shell.
+> **Photographer 1** (VulnHub, Linux) — a web + SMB box. An anonymous Samba share handed me a developer's email with a password hint; those credentials logged into the Koken CMS on port 8000, where an authenticated image-upload bypass ([Exploit-DB 48706](https://www.exploit-db.com/exploits/48706), filename/content-type tampered in Burp) dropped a PHP reverse shell as www-data. Root was a one-liner: `php7.2` carried the SUID bit, so the [GTFOBins](https://gtfobins.github.io/) `posix_setuid(0)` trick gave an instant root shell.
 
 ## Target & scope
 
@@ -51,7 +51,7 @@ Email: `daisa@photographer.com`, password hint: **babygirl**.
 
 ## Exploitation — Koken CMS authenticated upload → reverse shell
 
-Koken 0.22.24 has an authenticated arbitrary-file-upload RCE (exploit-db 48706):
+Koken 0.22.24 has an authenticated arbitrary-file-upload RCE ([Exploit-DB 48706](https://www.exploit-db.com/exploits/48706)):
 
 1. Upload a PHP reverse shell named `image.php.jpg`.
 2. Intercept in **Burp** and tamper so the stored file keeps a `.php` extension.
@@ -91,7 +91,7 @@ The one-liner drops to a shell as uid 0. The flag is under `/root/`.
 
 - **Enumerate SMB early.** A null session gave a readable share with the credential hint.
 - **Guess from context.** "babygirl" was in the mail.
-- **SUID interpreters are instant root.** Same SUID-GTFOBins vector as nmap/find, just a new binary.
+- **SUID interpreters are instant root.** Same SUID-[GTFOBins](https://gtfobins.github.io/) vector as nmap/find, just a new binary.
 
 ---
 

@@ -150,14 +150,14 @@ cat /root/flag.txt
 - **Fix the command panel — Critical.** Never pass a user-controlled value to a shell. Map each button to a hard-coded command server-side (an allowlist), and run the web app as a locked-down, unprivileged user.
 - **No password backups on disk — High.** `/home/jim/backups` handed over a working wordlist; rotate any password that ends up in a backup — the old one was still live.
 - **No credentials in cleartext mail — High.** charles's plaintext password in jim's mailbox was a free lateral move.
-- **Remove sudo teehee — Critical.** Granting a file-writing tool via sudo is equivalent to granting root. Keep GTFOBins-listed binaries out of sudoers and apply least privilege.
+- **Remove sudo teehee — Critical.** Granting a file-writing tool via sudo is equivalent to granting root. Keep [GTFOBins](https://gtfobins.github.io/)-listed binaries out of sudoers and apply least privilege.
 
 ## Lessons & what I looked up
 
 - **Reliance this box:** Hint used — I leaned on Burp/hydra for the brute force and looked up the teehee privesc.
 - **What I had to look up:** the sudo `teehee` → `/etc/passwd` technique; and `openssl passwd -1` for a crypt hash.
 - **Biggest learnings:** (1) hydra's `http-post-form` can't handle a login that answers with a 302 redirect — it needs a text failure string, so a placeholder gives false positives; Burp Intruder (you choose the match condition) is the right tool there; (2) a web "run this command" feature that takes the command from a parameter is command injection — tamper it into a reverse shell; (3) always loot home directories and local mail (`/var/mail`) — both the backup list and the leaked password drove the lateral movement; (4) a backup password file doubles as a tailored wordlist; (5) any sudo-allowed binary that can write files (`teehee`/`tee`) is root via `/etc/passwd` — forge the hash with `openssl passwd -1`.
-- **Gap to close next:** recognise GTFOBins sudo entries on sight, and wire up the Burp → reverse-shell step faster.
+- **Gap to close next:** recognise [GTFOBins](https://gtfobins.github.io/) sudo entries on sight, and wire up the Burp → reverse-shell step faster.
 
 ---
 

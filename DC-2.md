@@ -92,7 +92,7 @@ cewl http://dc-2 -w wordlist.txt
 1. **Weak, guessable WordPress credentials.** Passwords drawn from the site's own text are recoverable with a cewl-built dictionary, and there's no login throttling/lockout.
 2. **Password reuse across WordPress and SSH.** The WordPress passwords for tom and jerry also work as their Linux/SSH passwords — one crack unlocks the host.
 3. **Restricted shell (rbash) is not a boundary.** tom's login drops into `rbash`, but it's trivially escaped through vi.
-4. **Over-permissive sudo on git.** jerry may run `/usr/bin/git` as root; git's pager yields a root shell (GTFOBins).
+4. **Over-permissive sudo on git.** jerry may run `/usr/bin/git` as root; git's pager yields a root shell ([GTFOBins](https://gtfobins.github.io/)).
 5. **End-of-life stack.** WordPress 4.7.10, Apache 2.4.10 and Debian 8-era OpenSSH are all outdated/unsupported.
 
 ## Exploitation
@@ -193,7 +193,7 @@ A flag points at moving to jerry, whose password is the one cracked earlier:
 su jerry        # password: adipiscing (reused WordPress password)
 ```
 
-### 5. jerry → root via sudo git (GTFOBins)
+### 5. jerry → root via sudo git ([GTFOBins](https://gtfobins.github.io/))
 
 ```bash
 sudo -l         # jerry may run /usr/bin/git as root
@@ -228,7 +228,7 @@ cat /root/final-flag.txt
 ## Lessons & what I looked up
 
 - **Reliance this box:** Hint used — the box itself guided me (Flag 1 → cewl, Flag 2 → credential reuse), and I looked up cewl usage and the rbash / sudo-git escapes; I drove the chain myself.
-- **What I had to look up:** cewl usage (detailed cewl guide); escaping rbash via vi, and the sudo `git` pager escape (GTFOBins).
+- **What I had to look up:** cewl usage (detailed cewl guide); escaping rbash via vi, and the sudo `git` pager escape ([GTFOBins](https://gtfobins.github.io/)).
 - **Biggest learnings:** (1) a `301 → Location: http://hostname/` means name-based vhosting — add the host to `/etc/hosts` and move on; (2) `compgen -c` is the fastest way to see what an rbash jail actually allows, and vi's `:set shell` / `:shell` breaks out; (3) `sudo git` is root because its **pager** runs as root, and `!cmd` in less is the escape.
 - **Gap to close next:** recall the rbash-escape and sudo-git chains from memory, and reach for cewl automatically when standard wordlists fail.
 

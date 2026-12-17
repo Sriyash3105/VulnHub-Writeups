@@ -11,7 +11,7 @@
 
 ## Summary
 
-*DC-3 (VulnHub, by DCAU) is a single-flag Linux box running Joomla on Ubuntu 16.04. Only port 80 is open. The Joomla version (3.7.0) is vulnerable to CVE-2017-8917, an unauthenticated SQL injection in com\_fields; I dump the admin bcrypt hash with sqlmap and crack it to "snoopy". Logged into the Joomla admin, I turn the template editor into code execution by pasting a PHP reverse shell into the Beez3 template and triggering it via Template Preview, landing a shell as www-data. The kernel is old enough for CVE-2016-4557 (the eBPF double-put bug, exploit-db 39772), so I transfer, compile and run it for root.*
+*DC-3 (VulnHub, by DCAU) is a single-flag Linux box running Joomla on Ubuntu 16.04. Only port 80 is open. The Joomla version (3.7.0) is vulnerable to [CVE-2017-8917](https://nvd.nist.gov/vuln/detail/CVE-2017-8917), an unauthenticated SQL injection in com\_fields; I dump the admin bcrypt hash with sqlmap and crack it to "snoopy". Logged into the Joomla admin, I turn the template editor into code execution by pasting a PHP reverse shell into the Beez3 template and triggering it via Template Preview, landing a shell as www-data. The kernel is old enough for [CVE-2016-4557](https://nvd.nist.gov/vuln/detail/CVE-2016-4557) (the eBPF double-put bug, [Exploit-DB 39772](https://www.exploit-db.com/exploits/39772)), so I transfer, compile and run it for root.*
 
 ## Target & scope
 
@@ -45,10 +45,10 @@ Joomla! 3.7.0 'com_fields' SQL Injection Vulnerability
 
 ## Findings
 
-1. **Joomla 3.7.0 — CVE-2017-8917** unauthenticated SQL injection.
+1. **Joomla 3.7.0 — [CVE-2017-8917](https://nvd.nist.gov/vuln/detail/CVE-2017-8917)** unauthenticated SQL injection.
 2. **Crackable admin password** — bcrypt hash cracks to "snoopy".
 3. **Joomla template editor = RCE.**
-4. **Outdated kernel** — Ubuntu 16.04 / kernel 4.4 vulnerable to CVE-2016-4557.
+4. **Outdated kernel** — Ubuntu 16.04 / kernel 4.4 vulnerable to [CVE-2016-4557](https://nvd.nist.gov/vuln/detail/CVE-2016-4557).
 
 ## Exploitation
 
@@ -74,7 +74,7 @@ nc -lvnp 4444
 script -qc /bin/bash /dev/null    # TTY upgrade
 ```
 
-## Privilege escalation — CVE-2016-4557 (eBPF doubleput)
+## Privilege escalation — [CVE-2016-4557](https://nvd.nist.gov/vuln/detail/CVE-2016-4557) (eBPF doubleput)
 
 ```bash
 # on the attacker
@@ -102,10 +102,10 @@ cat /root/the-flag.txt
 
 ## Remediation
 
-- **Patch Joomla — Critical.** 3.7.0 → 3.7.1 closes CVE-2017-8917.
+- **Patch Joomla — Critical.** 3.7.0 → 3.7.1 closes [CVE-2017-8917](https://nvd.nist.gov/vuln/detail/CVE-2017-8917).
 - **Strong admin password — High.** `snoopy` is in rockyou.
 - **Lock down the template editor — High.**
-- **Patch the kernel — Critical.** CVE-2016-4557 is a known local root.
+- **Patch the kernel — Critical.** [CVE-2016-4557](https://nvd.nist.gov/vuln/detail/CVE-2016-4557) is a known local root.
 
 ## Lessons & what I looked up
 

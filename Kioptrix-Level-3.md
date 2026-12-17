@@ -7,11 +7,11 @@
 | **Difficulty** | Easy |
 | **Date Solved** | 2026-12-10 |
 | **Techniques** | Enumeration, Command Injection, Reverse Shell, Brute Force, Credential Reuse, Privilege Escalation |
-| **Tools** | nmap, gobuster, curl, phpMyAdmin, CrackStation, netcat, ht |
+| **Tools** | nmap, gobuster, curl, phpMyAdmin, [CrackStation](https://crackstation.net/), netcat, ht |
 
 ## Summary
 
-*Kioptrix Level 3 (VulnHub, hostname Kioptrix3) is a beginner Linux box on an old Ubuntu 8.04 stack. The chain: enumerate the web app (Apache 2.2.8, PHP 5.2.4) and spot that it runs LotusCMS 3.0, which has an eval()-based remote code execution bug; hand-craft the injection to run commands as www-data, upgrade to a reverse shell, then loot the Gallarific gallery config for MySQL credentials. An exposed phpMyAdmin opens the gallery database, whose dev\_accounts table holds MD5 password hashes — cracked offline on CrackStation. SSH refused the box's legacy key-exchange, so I su'd to loneferret inside the shell and escalated: loneferret may run the ht editor as root via sudo, so I edited /etc/sudoers and dropped to a root shell.*
+*Kioptrix Level 3 (VulnHub, hostname Kioptrix3) is a beginner Linux box on an old Ubuntu 8.04 stack. The chain: enumerate the web app (Apache 2.2.8, PHP 5.2.4) and spot that it runs LotusCMS 3.0, which has an eval()-based remote code execution bug; hand-craft the injection to run commands as www-data, upgrade to a reverse shell, then loot the Gallarific gallery config for MySQL credentials. An exposed phpMyAdmin opens the gallery database, whose dev\_accounts table holds MD5 password hashes — cracked offline on [CrackStation](https://crackstation.net/). SSH refused the box's legacy key-exchange, so I su'd to loneferret inside the shell and escalated: loneferret may run the ht editor as root via sudo, so I edited /etc/sudoers and dropped to a root shell.*
 
 ## Target & scope
 
@@ -46,7 +46,7 @@ Notable hits: `/gallery`, `/phpmyadmin`, `/cache`, `/core`, `/modules`, `/style`
 
 ## Findings
 
-1. **LotusCMS 3.0 — eval() remote code execution** (exploit-db 18565). The CMS passes the `page` parameter into a PHP `eval()`.
+1. **LotusCMS 3.0 — eval() remote code execution** ([Exploit-DB 18565](https://www.exploit-db.com/exploits/18565)). The CMS passes the `page` parameter into a PHP `eval()`.
 2. **Hardcoded MySQL credentials** in the Gallarific gallery config: `root` / `fuckeyou`.
 3. **Exposed phpMyAdmin** — reachable from the network.
 4. **Weak password storage** — unsalted MD5 hashes that crack instantly.
@@ -85,7 +85,7 @@ $GLOBALS["gallarific_mysql_password"] = "fuckeyou";
 
 ### 4. phpMyAdmin → crack the dev\_accounts hashes
 
-| Username | MD5 hash | Cracked (CrackStation) |
+| Username | MD5 hash | Cracked ([CrackStation](https://crackstation.net/)) |
 | --- | --- | --- |
 | dreg | 0d3eccfb887aabd50f243b3f155c0f85 | Mast3r |
 | loneferret | 5badcaf789d3d1d09794d8f021f40f0e | starwars |

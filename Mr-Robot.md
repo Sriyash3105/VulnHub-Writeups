@@ -7,7 +7,7 @@
 | **Difficulty** | Easy |
 | **Date Solved** | 2026-12-12 |
 | **Techniques** | Enumeration, Brute Force, Reverse Shell, Privilege Escalation |
-| **Tools** | nmap, hydra, netcat, CrackStation |
+| **Tools** | nmap, hydra, netcat, [CrackStation](https://crackstation.net/) |
 
 ## Summary
 
@@ -64,7 +64,7 @@ hydra -l Elliot -P fsocity.dic 192.168.56.107 http-post-form "/wp-login.php:log=
 
 ### 3. WordPress admin → reverse shell
 
-Edited the active theme's `404.php` with the pentestmonkey PHP reverse shell. Caught it with `nc -lvnp 4444`.
+Edited the active theme's `404.php` with the [pentestmonkey PHP reverse shell](https://github.com/pentestmonkey/php-reverse-shell). Caught it with `nc -lvnp 4444`.
 
 ### 4. Crack password.md5 → su to robot
 
@@ -72,7 +72,7 @@ Edited the active theme's `404.php` with the pentestmonkey PHP reverse shell. Ca
 robot:c3fcd3d76192e4007dfb496cca67e13b
 ```
 
-The hash is the MD5 of `abcdefghijklmnopqrstuvwxyz`. CrackStation returned it instantly.
+The hash is the MD5 of `abcdefghijklmnopqrstuvwxyz`. [CrackStation](https://crackstation.net/) returned it instantly.
 
 ```bash
 su robot        # password: abcdefghijklmnopqrstuvwxyz
@@ -113,7 +113,7 @@ cat /root/key-3-of-3.txt
 - **Reliance this box:** Hint used.
 - **Biggest learnings:** (1) different login error messages leak valid usernames; (2) WordPress admin is effectively RCE via the theme editor; (3) always read world-readable files in other users' homes; (4) enumerate SUID binaries early.
 
-> **SUID / GTFOBins privesc** keeps recurring (nmap here; SUID `find` on DC-1).
+> **SUID / [GTFOBins](https://gtfobins.github.io/) privesc** keeps recurring (nmap here; SUID `find` on DC-1).
 
 ---
 
